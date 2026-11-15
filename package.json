@@ -1,0 +1,22 @@
+{
+  "name": "jobmatch-ai",
+  "version": "1.0.0",
+  "description": "JobMatch AI — Real-Time AI-Powered Job Matching and Career Recommendation Platform",
+  "scripts": {
+    "install:all": "cd server && npm install && cd ../client && npm install",
+    "seed": "cd server && npm run seed",
+    "server": "cd server && npm run dev",
+    "client": "cd client && npm run dev"
+  },
+  "keywords": [
+    "mern",
+    "jobmatch",
+    "ai",
+    "react",
+    "express",
+    "mongodb"
+  ],
+  "author": "JobMatch AI Team",
+  "license": "ISC"
+}
+

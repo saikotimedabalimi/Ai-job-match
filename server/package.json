@@ -1,0 +1,45 @@
+{
+  "name": "jobmatch-ai-server",
+  "version": "1.0.0",
+  "description": "JobMatch AI Backend - Node.js Express REST API with MongoDB",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "db": "node scripts/start-local-mongo.js",
+    "db:start": "node scripts/start-local-mongo.js",
+    "seed": "node seeders/seed.js",
+    "check:atlas": "node scripts/check-atlas.js",
+    "check:db": "node scripts/check-atlas.js",
+    "test": "node test-api.js"
+  },
+  "keywords": [
+    "jobmatch",
+    "ai",
+    "mern",
+    "job-recommendation",
+    "express",
+    "mongodb"
+  ],
+  "author": "JobMatch AI Team",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "express-rate-limit": "^7.4.1",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mammoth": "^1.8.0",
+    "mongoose": "^8.8.2",
+    "multer": "^1.4.5-lts.1",
+    "pdf-parse": "^1.1.1",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.1.2"
+  }
+}
+

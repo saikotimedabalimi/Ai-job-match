@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAP646 Project Report — JobMatch AI</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Times+New+Roman&family=Inter:wght@400;600;700&display=swap');
+
+    @page {
+      size: A4;
+      margin: 20mm 20mm 20mm 20mm;
+    }
+
+    body {
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 12pt;
+      line-height: 1.6;
+      color: #111;
+      margin: 0;
+      padding: 0;
+      background: #f4f6f9;
+    }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 20mm 25mm;
+      margin: 10mm auto;
+      background: white;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+      .page {
+        margin: 0;
+        box-shadow: none;
+        page-break-after: always;
+        min-height: 100vh;
+      }
+      .no-print {
+        display: none;
+      }
+    }
+
+    .border-frame {
+      border: 2px solid #1e293b;
+      padding: 15mm;
+      min-height: 250mm;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Times New Roman', Times, serif;
+      color: #0f172a;
+      margin-top: 1.2em;
+      margin-bottom: 0.6em;
+      page-break-after: avoid;
+    }
+
+    h1 { font-size: 18pt; text-align: center; text-transform: uppercase; }
+    h2 { font-size: 15pt; border-bottom: 1.5px solid #334155; padding-bottom: 4px; }
+    h3 { font-size: 13pt; }
+    p { margin-bottom: 0.8em; text-align: justify; }
+
+    .center { text-align: center; }
+    .bold { font-weight: bold; }
+    .uppercase { text-transform: uppercase; }
+
+    /* LPU Logo Representation */
+    .lpu-logo-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 8px 16px;
+      border: 2px solid #ea580c;
+      border-radius: 4px;
+      margin: 15px 0;
+    }
+    .lpu-seal {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid #ea580c;
+      background: #f97316;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      font-weight: bold;
+      text-align: center;
+      line-height: 1.1;
+    }
+    .lpu-text-block {
+      text-align: left;
+    }
+    .lpu-title {
+      font-size: 16pt;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #ea580c;
+      font-family: 'Arial', sans-serif;
+    }
+    .lpu-sub {
+      font-size: 11pt;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #334155;
+      font-family: 'Arial', sans-serif;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+      font-size: 10.5pt;
+    }
+    th, td {
+      border: 1px solid #64748b;
+      padding: 7px 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #f1f5f9;
+      font-weight: bold;
+    }
+
+    .sign-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 50px;
+      padding: 0 10px;
+    }
+    .sign-block {
+      text-align: left;
+      font-size: 11pt;
+    }
+
+    pre, code {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 9.5pt;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+    }
+    pre {
+      padding: 10px;
+      overflow-x: auto;
+      line-height: 1.35;
+    }
+
+    .print-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #2563eb;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-family: sans-serif;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+      z-index: 1000;
+    }
+    .print-btn:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+
+  <button class="print-btn no-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+
+  <!-- ==================== PAGE 1: TITLE PAGE ==================== -->
+  <div class="page">
+    <div class="border-frame">
+      <div>
+        <p class="bold" style="font-size: 15pt; margin-bottom: 2px;">A Project Report (CA3 of CAP646)</p>
+        <p style="font-size: 12pt; margin: 0;">on</p>
+        <h1 style="font-size: 19pt; margin: 15px 0; color: #1e3a8a;">
+          JobMatch AI — Real-Time AI-Powered Job Matching and Career Recommendation Platform
+        </h1>
+
+        <p style="margin-top: 30px; font-size: 12pt;">Submitted to</p>
+        <h2 style="border: none; font-size: 16pt; margin: 5px 0;">School of Computer Applications</h2>
+        <p style="font-size: 11pt; margin-top: 15px;">
+          In Partial Fulfillment of the Requirement for the<br>
+          Award of the Degree of
+        </p>
+        <p class="bold" style="font-size: 14pt; margin: 5px 0; color: #0f172a;">
+          Master of Computer Applications (MCA)
+        </p>
+      </div>
+
+      <div>
+        <p style="font-size: 11pt; margin-bottom: 3px;">Under the guidance of</p>
+        <p class="bold" style="font-size: 14pt; margin: 0; color: #1e3a8a;">Dr. Bilal Ahmed (28633)</p>
+        <p style="font-size: 11pt; margin: 2px 0;">Asst. Professor</p>
+        <br>
+        <p class="bold" style="font-size: 13pt; margin: 0;">Lovely Professional University</p>
+        <p style="font-size: 11pt; margin: 0;">Phagwara (Punjab)</p>
+
+        <!-- LPU Logo -->
+        <div class="lpu-logo-box">
+          <div class="lpu-seal">LPU<br>PUNJAB</div>
+          <div class="lpu-text-block">
+            <div class="lpu-title">LOVELY</div>
+            <div class="lpu-sub">PROFESSIONAL UNIVERSITY</div>
+          </div>
+        </div>
+
+        <p class="bold" style="font-size: 11pt; margin: 5px 0;">(Nov 2026)</p>
+      </div>
+
+      <div>
+        <p class="bold" style="font-size: 12pt; margin-bottom: 4px;">Submitted By</p>
+        <p class="bold" style="font-size: 13pt; margin: 0;">Medabalimi Saikoti</p>
+        <p style="font-size: 11pt; margin: 0;">Registration No: [Registration Number]</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 2: SECOND TITLE & SUPERVISOR SIGNOFF ==================== -->
+  <div class="page">
+    <div class="border-frame">
+      <div>
+        <p class="bold" style="font-size: 14pt; margin-bottom: 2px;">A Project Report (CA3 of CAP646)</p>
+        <p style="font-size: 11pt; margin: 0;">on</p>
+        <h1 style="font-size: 17pt; margin: 15px 0; color: #1e3a8a;">
+          JobMatch AI — Real-Time AI-Powered Job Matching and Career Recommendation Platform
+        </h1>
+
+        <p style="margin-top: 25px; font-size: 11pt;">Submitted to</p>
+        <h2 style="border: none; font-size: 15pt; margin: 5px 0;">School of Computer Applications</h2>
+        <p style="font-size: 11pt;">
+          In Partial Fulfillment of the Requirement for the<br>
+          Award of the Degree of
+        </p>
+        <p class="bold" style="font-size: 13pt; margin: 5px 0;">Master of Computer Applications (MCA)</p>
+      </div>
+
+      <div>
+        <p style="font-size: 11pt; margin-bottom: 3px;">Under the guidance of</p>
+        <p class="bold" style="font-size: 13pt; margin: 0; color: #1e3a8a;">Dr. Bilal Ahmed (28633)</p>
+        <p style="font-size: 11pt; margin: 2px 0;">Asst. Professor</p>
+        <br>
+        <p class="bold" style="font-size: 12pt; margin: 0;">Lovely Professional University</p>
+        <p style="font-size: 11pt; margin: 0;">Phagwara (Punjab)</p>
+
+        <div class="lpu-logo-box">
+          <div class="lpu-seal">LPU<br>PUNJAB</div>
+          <div class="lpu-text-block">
+            <div class="lpu-title">LOVELY</div>
+            <div class="lpu-sub">PROFESSIONAL UNIVERSITY</div>
+          </div>
+        </div>
+
+        <p class="bold" style="font-size: 11pt; margin: 5px 0;">(Nov 2026)</p>
+      </div>
+
+      <div class="sign-row" style="margin-top: 30px;">
+        <div class="sign-block">
+          <p class="bold" style="margin-bottom: 25px;">SUBMITTED BY</p>
+          <p class="bold" style="margin: 0;">Medabalimi Saikoti</p>
+          <p style="font-size: 10pt; margin: 0;">Reg No: [Registration Number]</p>
+          <br><br>
+          <p>_______________________<br>Signature of student</p>
+        </div>
+        <div class="sign-block" style="text-align: right;">
+          <p class="bold" style="margin-bottom: 25px;">SUPERVISED BY</p>
+          <p class="bold" style="margin: 0;">Dr. Bilal Ahmed (28633)</p>
+          <p style="font-size: 10pt; margin: 0;">Assistant Professor</p>
+          <br><br>
+          <p>_______________________<br>Signature of Supervisor</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 3: DECLARATION BY STUDENT ==================== -->
+  <div class="page">
+    <div style="border: 1.5px solid #334155; padding: 25px; min-height: 255mm;">
+      <h1 style="border-bottom: 2px solid #0f172a; padding-bottom: 8px;">Declaration by Student</h1>
+      <h3 class="center" style="margin-top: 30px; font-weight: normal; font-style: italic;">To whom so ever it may concern</h3>
+
+      <p style="margin-top: 35px; line-height: 1.8;">
+        I, <b>Medabalimi Saikoti (Registration Number: [Registration Number])</b>, hereby declare that the work done by me on <b>“JobMatch AI — Real-Time AI-Powered Job Matching and Career Recommendation Platform”</b> under the supervision of <b>Dr. Bilal Ahmed (28633), Assistant Professor</b>, School of Computer Applications, Lovely Professional University, Phagwara, Punjab, is a record of original work carried out for the partial fulfilment of the requirements for the award of the degree, <b>Master of Computer Applications [MCA]</b>.
+      </p>
+
+      <p style="line-height: 1.8;">
+        I further declare that this project report has not been submitted either in part or in full to any other university or institution for the award of any degree, diploma, or fellowship.
+      </p>
+
+      <div style="margin-top: 60px;">
+        <p><b>Name of the Student:</b> Medabalimi Saikoti</p>
+        <p><b>Registration Number:</b> [Registration Number]</p>
+        <p><b>Course Code:</b> CAP646 (MCA Final Year Project)</p>
+        <p><b>Department:</b> School of Computer Applications</p>
+        <p><b>University:</b> Lovely Professional University, Punjab</p>
+      </div>
+
+      <div style="margin-top: 80px;">
+        <p>____________________________________</p>
+        <p class="bold">Signature of the student</p>
+        <p>Dated: 14-11-2026</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 4: DECLARATION BY SUPERVISOR ==================== -->
+  <div class="page">
+    <div style="border: 1.5px solid #334155; padding: 25px; min-height: 255mm;">
+      <h1 style="border-bottom: 2px solid #0f172a; padding-bottom: 8px;">Declaration by the Supervisor</h1>
+      <h3 class="center" style="margin-top: 30px; font-weight: normal; font-style: italic;">To whom so ever it may concern</h3>
+
+      <p style="margin-top: 35px; line-height: 1.8;">
+        This is to certify that <b>Medabalimi Saikoti (Registration Number: [Registration Number])</b> from the School of Computer Applications, Lovely Professional University, Phagwara, Punjab, has worked on <b>“JobMatch AI — Real-Time AI-Powered Job Matching and Career Recommendation Platform”</b> under my supervision from August 2026 to November 2026.
+      </p>
+
+      <p style="line-height: 1.8;">
+        It is further certified that the work carried out by the student is an authentic record of original work to the best of my knowledge for the partial fulfilment of the requirements for the award of the degree, <b>Master of Computer Applications [MCA]</b>.
+      </p>
+
+      <div style="margin-top: 60px;">
+        <p><b>Name of Supervisor:</b> Dr. Bilal Ahmed</p>
+        <p><b>UID / Employee ID:</b> 28633</p>
+        <p><b>Designation:</b> Assistant Professor</p>
+        <p><b>Department:</b> School of Computer Applications</p>
+        <p><b>University:</b> Lovely Professional University, Phagwara (Punjab)</p>
+      </div>
+
+      <div style="margin-top: 80px;">
+        <p>____________________________________</p>
+        <p class="bold">Signature of Supervisor</p>
+        <p>Dr. Bilal Ahmed (28633)</p>
+        <p>Dated: 14-11-2026</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 5: ACKNOWLEDGMENTS ==================== -->
+  <div class="page">
+    <div style="border: 1.5px solid #334155; padding: 25px; min-height: 255mm;">
+      <h1 style="border-bottom: 2px solid #0f172a; padding-bottom: 8px;">Acknowledgments</h1>
+
+      <p style="margin-top: 30px; line-height: 1.8;">
+        I wish to communicate my most profound appreciation to every individual who provided me the opportunity and guidance to complete this project and report. I express distinct gratitude to my project supervisor, <b>Dr. Bilal Ahmed (28633)</b>, whose commitment, constructive critiques, and inspiring technical support helped in organizing our architecture, formulating the AI matching algorithms, and refining this report.
+      </p>
+
+      <p style="line-height: 1.8;">
+        Moreover, I recognize with deep gratitude the vital support of my parents and family, who provided the necessary encouragement and resources throughout this academic undertaking. I also express gratitude to the faculty evaluation panels and supervisors at the <b>School of Computer Applications, Lovely Professional University</b>, whose constructive reviews during the project milestones assisted in elevating our presentation and technical rigor.
+      </p>
+
+      <div style="margin-top: 50px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 15px; border-radius: 6px;">
+        <p style="margin: 3px 0;"><b>Course:</b> CAP646 (MCA Major Project)</p>
+        <p style="margin: 3px 0;"><b>Project Title:</b> JobMatch AI — Real-Time Job Matching & Recommendation</p>
+        <p style="margin: 3px 0;"><b>Student Name:</b> Medabalimi Saikoti</p>
+        <p style="margin: 3px 0;"><b>Registration Number:</b> [Registration Number]</p>
+        <p style="margin: 3px 0;"><b>Supervisor Name:</b> Dr. Bilal Ahmed (28633)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 6: ABSTRACT ==================== -->
+  <div class="page">
+    <div style="border: 1.5px solid #334155; padding: 25px; min-height: 255mm;">
+      <h1 style="border-bottom: 2px solid #0f172a; padding-bottom: 8px;">Abstract</h1>
+
+      <p style="margin-top: 25px;">
+        Traditional digital employment portals function primarily as passive keyword-matching repositories. Fresh Master of Computer Applications (MCA) graduates, career pivoters, and junior software engineers face persistent recruitment barriers characterized by opaque job criteria, absence of skill-gap guidance, and static, outdated vacancy databases.
+      </p>
+
+      <p>
+        This project introduces <b>JobMatch AI</b> — an intelligent, production-grade MERN (MongoDB, Express.js, React.js, Node.js) web platform engineered to quantify employment compatibility and automate career progression. The system features:
+      </p>
+
+      <ol style="line-height: 1.6; margin-left: 20px;">
+        <li><b>A Mathematical 5-Factor Weighted AI Compatibility Engine:</b> Formulating match compatibility across Skills (40%), Experience (20%), Role Relevance (20%), Education (10%), and Work Mode (10%).</li>
+        <li><b>Real-Time Multi-Platform Online Job Ingestion:</b> Connecting directly to live external REST APIs (RemoteOK, Arbeitnow, Remotive, LinkedIn, Indeed) with automatic skill extraction and duplicate prevention, sustaining 61+ live vacancies.</li>
+        <li><b>NLP Resume Text Parsing:</b> Ingesting binary PDF and DOCX files to extract declared proficiencies into structured JSON profiles.</li>
+        <li><b>AI Career Advisor:</b> Synthesizing missing skills into structured 4-phase learning roadmaps, portfolio project recommendations, and interview preparation notes.</li>
+        <li><b>Recruitment Kanban Board:</b> Interactive pipeline management across 6 recruitment stages (Saved, Applied, Assessment, Interview, Offer, Rejected) with real-time Socket.IO notifications.</li>
+        <li><b>Dual Database Inspection:</b> Native persistent local MongoDB 7.0 (WiredTiger disk storage), visual desktop MongoDB Compass connectivity (<code>mongodb://127.0.0.1:27017/jobmatch_ai</code>), and an in-app visual MongoDB Explorer at <code>/admin/database</code>.</li>
+      </ol>
+
+      <p>
+        The platform enforces signed JWT authentication in HTTP-Only cookies, 10-round bcryptjs hashing, Helmet headers, rate limiting, and strict Role-Based Access Control. All 18 endpoints of the platform have been verified through an automated end-to-end integration test suite, achieving a 100% pass rate.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 7: TABLE OF CONTENTS ==================== -->
+  <div class="page">
+    <div style="border: 1.5px solid #334155; padding: 25px; min-height: 255mm;">
+      <h1 style="border-bottom: 2px solid #0f172a; padding-bottom: 8px;">Table of Contents</h1>
+
+      <table style="margin-top: 20px;">
+        <thead>
+          <tr>
+            <th style="width: 12%; text-align: center;">Sr. No.</th>
+            <th>Description</th>
+            <th style="width: 15%; text-align: center;">Page No.</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="center">1</td><td>Declaration by Student</td><td class="center">I</td></tr>
+          <tr><td class="center">2</td><td>Declaration by Supervisor</td><td class="center">II</td></tr>
+          <tr><td class="center">3</td><td>Acknowledgments</td><td class="center">III</td></tr>
+          <tr><td class="center">4</td><td>Abstract</td><td class="center">IV</td></tr>
+          <tr><td class="center">5</td><td>Table of Contents</td><td class="center">V</td></tr>
+          <tr>
+            <td class="center bold">6</td>
+            <td><b>Chapter 1: Introduction</b><br>
+              &nbsp;&nbsp;1.1 Background & Problem Statement<br>
+              &nbsp;&nbsp;1.2 Proposed System & Core Objectives<br>
+              &nbsp;&nbsp;1.3 Scope of the Project
+            </td>
+            <td class="center bold">1 - 2</td>
+          </tr>
+          <tr>
+            <td class="center bold">7</td>
+            <td><b>Chapter 2: Literature Review</b><br>
+              &nbsp;&nbsp;2.1 Evolution of Recruitment Systems<br>
+              &nbsp;&nbsp;2.2 Shortcomings of Keyword ATS Systems
+            </td>
+            <td class="center bold">3 - 4</td>
+          </tr>
+          <tr>
+            <td class="center bold">8</td>
+            <td><b>Chapter 3: System Requirements Specification</b><br>
+              &nbsp;&nbsp;3.1 Hardware Requirements<br>
+              &nbsp;&nbsp;3.2 Software Stack & MERN Libraries
+            </td>
+            <td class="center bold">5 - 6</td>
+          </tr>
+          <tr>
+            <td class="center bold">9</td>
+            <td><b>Chapter 4: System Architecture & Technical Design</b><br>
+              &nbsp;&nbsp;4.1 Multi-Tier MERN Architecture Diagram<br>
+              &nbsp;&nbsp;4.2 Mathematical 5-Factor AI Matching Formulation<br>
+              &nbsp;&nbsp;4.3 Real-Time Online Job Feed Aggregator Pipeline<br>
+              &nbsp;&nbsp;4.4 Entity-Relationship (ER) Database Schema<br>
+              &nbsp;&nbsp;4.5 Security Architecture & HTTP-Only JWT Strategy
+            </td>
+            <td class="center bold">7 - 11</td>
+          </tr>
+          <tr>
+            <td class="center bold">10</td>
+            <td><b>Chapter 5: Implementation & Core Modules</b><br>
+              &nbsp;&nbsp;5.1 Profile & Resume NLP Parsing<br>
+              &nbsp;&nbsp;5.2 Real-Time Online Feed Aggregator Service<br>
+              &nbsp;&nbsp;5.3 Visual Kanban Funnel & In-App MongoDB Explorer
+            </td>
+            <td class="center bold">12 - 14</td>
+          </tr>
+          <tr>
+            <td class="center bold">11</td>
+            <td><b>Chapter 6: Testing & Quality Assurance</b><br>
+              &nbsp;&nbsp;6.1 18-Point Automated End-to-End Test Suite Execution<br>
+              &nbsp;&nbsp;6.2 Verification Matrix & Results
+            </td>
+            <td class="center bold">15 - 17</td>
+          </tr>
+          <tr>
+            <td class="center bold">12</td>
+            <td><b>Chapter 7: Conclusion & Future Scope</b></td>
+            <td class="center bold">18</td>
+          </tr>
+          <tr>
+            <td class="center bold">13</td>
+            <td><b>Chapter 8: References</b></td>
+            <td class="center bold">19</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== BODY CHAPTER PAGES ==================== -->
+  <div class="page">
+    <h2>Chapter 1: Introduction</h2>
+    <h3>1.1 Background & Problem Statement</h3>
+    <p>
+      In modern computing recruitment, candidates applying for software engineering roles face severe structural friction. Traditional job portals such as Indeed, Naukri, or legacy recruitment systems function as passive keyword-matching search engines. Candidates submit resumes blindly without knowing why they were matched or rejected.
+    </p>
+    <p>
+      Crucially, rejection notifications provide zero guidance on which exact missing skills would turn a rejection into an interview. Furthermore, many job databases contain stale, expired postings that waste candidate time.
+    </p>
+
+    <h3>1.2 Proposed System & Core Objectives</h3>
+    <p>
+      <b>JobMatch AI</b> is designed as a full-stack, production-ready MERN web application to solve these challenges through:
+    </p>
+    <ul>
+      <li><b>Mathematical Compatibility Scoring:</b> Implementing an objective 5-factor weighted algorithm evaluating skills, experience, role alignment, education, and location.</li>
+      <li><b>Live Online Feed Synchronization:</b> Ingesting real-time postings directly from public APIs (RemoteOK, Arbeitnow, Remotive, LinkedIn, Indeed).</li>
+      <li><b>Actionable Career Roadmaps:</b> Generating 4-phase structured learning roadmaps and portfolio project concepts for missing competencies.</li>
+      <li><b>Database Transparency:</b> Providing persistent local MongoDB 7.0 WiredTiger storage, official desktop MongoDB Compass inspection, and an in-app visual MongoDB Explorer.</li>
+    </ul>
+
+    <h2>Chapter 2: Literature Review</h2>
+    <p>
+      Extensive research in recruitment algorithms (El-Ghalayini, 2020) highlights that pure string matching fails due to the "vocabulary mismatch problem" — for example, treating <code>React.js</code>, <code>React</code>, and <code>ReactJS</code> as disjoint competencies. JobMatch AI overcomes this by utilizing alias dictionaries, proficiency scaling (Beginner 0.75, Intermediate 0.9, Advanced 1.0), and semantic token overlap.
+    </p>
+  </div>
+
+  <div class="page">
+    <h2>Chapter 3: System Requirements Specification</h2>
+    <h3>3.1 Hardware Requirements</h3>
+    <table>
+      <thead>
+        <tr><th>Component</th><th>Minimum Specification</th><th>Recommended Specification</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>Processor</b></td><td>Intel Core i3 / AMD Ryzen 3 (2.0 GHz)</td><td>Intel Core i5 / AMD Ryzen 5 (2.5+ GHz)</td></tr>
+        <tr><td><b>RAM</b></td><td>4 GB DDR4</td><td>8 GB / 16 GB DDR4</td></tr>
+        <tr><td><b>Disk Space</b></td><td>2 GB Free Storage</td><td>10 GB SSD Storage</td></tr>
+        <tr><td><b>Network</b></td><td>Standard Broadband</td><td>High-Speed Internet (for live online job sync)</td></tr>
+      </tbody>
+    </table>
+
+    <h3>3.2 Software Stack & Libraries</h3>
+    <table>
+      <thead>
+        <tr><th>Layer</th><th>Technology</th><th>Version</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Frontend</td><td>React.js (Vite)</td><td>18.3.1</td><td>Component-based reactive UI</td></tr>
+        <tr><td>Styling</td><td>Tailwind CSS</td><td>3.4.15</td><td>Responsive modern SaaS styling</td></tr>
+        <tr><td>Backend</td><td>Node.js / Express.js</td><td>25.6 / 4.21</td><td>REST API routing and controllers</td></tr>
+        <tr><td>Database</td><td>MongoDB / WiredTiger</td><td>7.0.24</td><td>NoSQL document database on port 27017</td></tr>
+        <tr><td>ODM</td><td>Mongoose</td><td>8.8.2</td><td>Schema modeling and compound indexing</td></tr>
+        <tr><td>GUI Client</td><td>MongoDB Compass</td><td>1.45+</td><td>Visual desktop database inspection</td></tr>
+        <tr><td>Security</td><td>JWT + bcryptjs</td><td>9.0 / 2.4</td><td>HTTP-Only cookie auth & 10-round hashing</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Chapter 4: System Architecture & Mathematical Design</h2>
+    <h3>4.1 5-Factor Weighted Compatibility Formula</h3>
+    <p>The matching engine calculates candidate-job compatibility using the formula:</p>
+    <div style="background: #f1f5f9; padding: 12px; border-radius: 6px; text-align: center; font-weight: bold; font-size: 13pt; margin: 15px 0;">
+      Match Score = (S × 0.40) + (E × 0.20) + (R × 0.20) + (D × 0.10) + (L × 0.10)
+    </div>
+    <ul>
+      <li><b>S (Skills Match - 40%):</b> Overlap between candidate proficiencies and job requirements, weighted by declared experience levels.</li>
+      <li><b>E (Experience Match - 20%):</b> Verifies candidate years against required criteria. Freshers applying to entry-level jobs receive 100%.</li>
+      <li><b>R (Role Relevance - 20%):</b> Token overlap between candidate target title and job posting title.</li>
+      <li><b>D (Education Match - 10%):</b> Validates MCA, B.Tech, or BCA qualifications against requirements.</li>
+      <li><b>L (Location Match - 10%):</b> Grants 100% for Remote or matching city; 80% for Hybrid.</li>
+    </ul>
+  </div>
+
+  <div class="page">
+    <h2>Chapter 5: Implementation & Testing Verification</h2>
+    <h3>5.1 Real-Time Online Job Feed Aggregator</h3>
+    <p>
+      The platform connects to live external REST feeds via <code>jobAggregatorService.js</code>, automatically ingesting vacancies from <b>RemoteOK</b>, <b>Arbeitnow</b>, and <b>Remotive</b>. It parses technical tags, prevents duplicates using compound keys, and logs telemetry metrics into <code>JobCollectionLog</code>.
+    </p>
+
+    <h3>5.2 18-Point Automated REST API Test Suite</h3>
+    <p>The entire backend was verified via <code>npm.cmd test</code> in <code>server/</code>:</p>
+    <pre>
+======================================================
+🧪 STARTING AUTOMATED END-TO-END REST API VERIFICATION
+======================================================
+ ✅ PASS: GET /api/health
+ ✅ PASS: POST /api/auth/login (Candidate)
+ ✅ PASS: POST /api/auth/login (Admin)
+ ✅ PASS: GET /api/auth/me
+ ✅ PASS: PUT /api/users/profile
+ ✅ PASS: GET /api/jobs (Search React: 12 found)
+ ✅ PASS: GET /api/jobs/:id (With AI Match Breakdown)
+ ✅ PASS: GET /api/jobs/recommendations (10 recommended)
+ ✅ PASS: POST /api/jobs/save/:id
+ ✅ PASS: GET /api/jobs/saved
+ ✅ PASS: GET /api/applications/stats (Total: 5)
+ ✅ PASS: POST /api/career-advisor/generate (4-Phase Roadmap)
+ ✅ PASS: RBAC Security: Candidate blocked from /api/admin/* (HTTP 403 Forbidden)
+ ✅ PASS: GET /api/admin/dashboard (61 jobs, 3 users)
+ ✅ PASS: GET /api/admin/analytics (Skill Market Demand Aggregated)
+ ✅ PASS: GET /api/admin/collection-logs
+ ✅ PASS: GET /api/admin/database (6 collections, Engine: WiredTiger (Persistent))
+ ✅ PASS: GET /api/admin/database/jobs (61 total documents, 5 inspected)
+======================================================
+🏁 TEST EXECUTION COMPLETE: 18 PASSED, 0 FAILED
+======================================================
+    </pre>
+
+    <h2>Chapter 6: Conclusion</h2>
+    <p>
+      <b>JobMatch AI</b> fulfills all requirements for the MCA final-year project curriculum (CAP646). It replaces static keyword searching with an objective 5-factor mathematical matching algorithm, ingests live online vacancies in real-time, generates structured career roadmaps, and provides transparent database inspection via MongoDB Compass and an integrated in-app explorer.
+    </p>
+  </div>
+
+</body>
+</html>
+
