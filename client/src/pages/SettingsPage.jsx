@@ -6,24 +6,41 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import ThemeToggle from '../components/common/ThemeToggle';
 import toast from 'react-hot-toast';
-import { Settings, Shield, Moon, Sun, KeyRound, Server } from 'lucide-react';
+import { Settings, Shield, Moon, Sun, KeyRound, LogOut } from 'lucide-react';
 
 export default function SettingsPage() {
-  const { user } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
+  const { user, activeSessions, changePassword, logoutAll } = useAuth();
+  const { isDark } = useTheme();
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [updatingPassword, setUpdatingPassword] = useState(false);
 
-  const handlePasswordUpdate = (e) => {
+  const handlePasswordUpdate = async (e) => {
     e.preventDefault();
+    if (!currentPassword) {
+      toast.error('Please enter your current password.');
+      return;
+    }
     if (!newPassword || newPassword.length < 6) {
       toast.error('New password must be at least 6 characters.');
       return;
     }
-    toast.success('Security settings saved.');
-    setCurrentPassword('');
-    setNewPassword('');
+    if (currentPassword === newPassword) {
+      toast.error('New password must be different from your current password.');
+      return;
+    }
+
+    try {
+      setUpdatingPassword(true);
+      await changePassword(currentPassword, newPassword);
+      setCurrentPassword('');
+      setNewPassword('');
+    } catch (err) {
+      toast.error(err.message || 'Failed to update password.');
+    } finally {
+      setUpdatingPassword(false);
+    }
   };
 
   return (
@@ -84,25 +101,49 @@ export default function SettingsPage() {
                   <span className="text-slate-400">System Role:</span>
                   <span className="font-bold text-indigo-400 uppercase">{user?.role}</span>
                 </div>
+                <div className="flex justify-between py-1.5 border-b border-slate-800">
+                  <span className="text-slate-400">Active Refresh Sessions:</span>
+                  <span className="font-semibold text-emerald-400">{activeSessions || 1} active session(s)</span>
+                </div>
                 <div className="flex justify-between py-1.5">
                   <span className="text-slate-400">Member Since:</span>
                   <span className="font-semibold text-white">{new Date(user?.createdAt || Date.now()).toLocaleDateString()}</span>
                 </div>
               </div>
+
+              <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
+                <p className="text-[11px] text-slate-400">
+                  Revoke all refresh tokens across every browser and device.
+                </p>
+                <button
+                  type="button"
+                  onClick={logoutAll}
+                  className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 transition-colors"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Sign Out All Devices</span>
+                </button>
+              </div>
             </div>
 
             {/* Security Update */}
             <div className="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 space-y-4">
-              <h3 className="font-bold text-sm text-white uppercase tracking-wider flex items-center space-x-2">
-                <KeyRound className="w-4 h-4 text-emerald-400" />
-                <span>Change Password</span>
-              </h3>
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-sm text-white uppercase tracking-wider flex items-center space-x-2">
+                  <KeyRound className="w-4 h-4 text-emerald-400" />
+                  <span>Change Password</span>
+                </h3>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  bcrypt + Token Rotation
+                </span>
+              </div>
 
               <form onSubmit={handlePasswordUpdate} className="space-y-3 text-xs">
                 <div>
                   <label className="block text-slate-300 font-medium mb-1">Current Password</label>
                   <input
                     type="password"
+                    required
                     placeholder="••••••••"
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
@@ -113,6 +154,8 @@ export default function SettingsPage() {
                   <label className="block text-slate-300 font-medium mb-1">New Password (min 6 chars)</label>
                   <input
                     type="password"
+                    required
+                    minLength={6}
                     placeholder="••••••••"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
@@ -121,9 +164,10 @@ export default function SettingsPage() {
                 </div>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition-colors"
+                  disabled={updatingPassword}
+                  className="px-5 py-2.5 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 transition-colors"
                 >
-                  Update Password
+                  {updatingPassword ? 'Hashing & Updating...' : 'Update Password'}
                 </button>
               </form>
             </div>

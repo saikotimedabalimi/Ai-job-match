@@ -1,18 +1,22 @@
-const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { verifyAccessToken } = require('../utils/jwt');
 
-// Protect routes: verify JWT from cookie or Authorization header
+const extractAccessToken = (req) => {
+  if (req.cookies && req.cookies.accessToken && req.cookies.accessToken !== 'none') {
+    return req.cookies.accessToken;
+  }
+  if (req.cookies && req.cookies.token && req.cookies.token !== 'none') {
+    return req.cookies.token;
+  }
+  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+    return req.headers.authorization.split(' ')[1];
+  }
+  return null;
+};
+
+// Protect routes: verify short-lived JWT access token from cookie or Authorization header
 const protect = async (req, res, next) => {
-  let token;
-
-  // 1. Check cookies first
-  if (req.cookies && req.cookies.token) {
-    token = req.cookies.token;
-  }
-  // 2. Fallback to Bearer token in header
-  else if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-    token = req.headers.authorization.split(' ')[1];
-  }
+  const token = extractAccessToken(req);
 
   if (!token || token === 'none') {
     return res.status(401).json({
@@ -22,10 +26,14 @@ const protect = async (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET || 'jobmatch_ai_super_secret_jwt_key_2026'
-    );
+    const decoded = verifyAccessToken(token);
+
+    if (decoded.type && decoded.type !== 'access') {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid token type. Access token required.',
+      });
+    }
 
     const user = await User.findById(decoded.id).select('+password');
 
@@ -40,6 +48,20 @@ const protect = async (req, res, next) => {
       return res.status(403).json({
         success: false,
         message: 'Your account has been deactivated. Please contact support.',
+      });
+    }
+
+    if ((decoded.tv ?? 0) !== (user.tokenVersion ?? 0)) {
+      return res.status(401).json({
+        success: false,
+        message: 'Session has been invalidated. Please log in again.',
+      });
+    }
+
+    if (user.changedPasswordAfter(decoded.iat)) {
+      return res.status(401).json({
+        success: false,
+        message: 'Password was recently changed. Please log in again.',
       });
     }
 
@@ -74,27 +96,30 @@ const authorize = (...roles) => {
   };
 };
 
-// Optional auth: attaches req.user if valid token present, but doesn't block if not
+// Optional auth: attaches req.user if valid access token present, otherwise proceeds unauthenticated
 const optionalAuth = async (req, res, next) => {
-  let token;
-  if (req.cookies && req.cookies.token) {
-    token = req.cookies.token;
-  } else if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-    token = req.headers.authorization.split(' ')[1];
-  }
+  const token = extractAccessToken(req);
 
   if (!token || token === 'none') {
     return next();
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'jobmatch_ai_super_secret_jwt_key_2026');
+    const decoded = verifyAccessToken(token);
+    if (decoded.type && decoded.type !== 'access') {
+      return next();
+    }
     const user = await User.findById(decoded.id);
-    if (user && user.isActive) {
+    if (
+      user &&
+      user.isActive &&
+      (decoded.tv ?? 0) === (user.tokenVersion ?? 0) &&
+      !user.changedPasswordAfter(decoded.iat)
+    ) {
       req.user = user;
     }
   } catch (err) {
-    // Ignore invalid token for optional auth
+    // Ignore invalid/expired token for optional auth routes
   }
   next();
 };

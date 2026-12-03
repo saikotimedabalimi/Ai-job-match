@@ -43,6 +43,13 @@ const userSchema = new mongoose.Schema({
     minlength: [6, 'Password must be at least 6 characters'],
     select: false,
   },
+  passwordChangedAt: {
+    type: Date,
+  },
+  tokenVersion: {
+    type: Number,
+    default: 0,
+  },
   role: {
     type: String,
     enum: ['user', 'admin'],
@@ -97,6 +104,8 @@ const userSchema = new mongoose.Schema({
     virtuals: true,
     transform: function (doc, ret) {
       delete ret.password;
+      delete ret.passwordChangedAt;
+      delete ret.tokenVersion;
       return ret;
     }
   },
@@ -139,14 +148,32 @@ userSchema.pre('save', async function (next) {
   if (!this.isModified('password')) {
     return next();
   }
-  const salt = await bcrypt.genSalt(10);
+
+  const parsedRounds = parseInt(process.env.BCRYPT_SALT_ROUNDS, 10);
+  const saltRounds = Number.isInteger(parsedRounds) && parsedRounds >= 10 && parsedRounds <= 14 ? parsedRounds : 12;
+  const salt = await bcrypt.genSalt(saltRounds);
   this.password = await bcrypt.hash(this.password, salt);
+
+  // Record password change timestamp & rotate tokenVersion so earlier JWTs become invalid immediately
+  if (!this.isNew) {
+    this.passwordChangedAt = new Date();
+    this.tokenVersion = (this.tokenVersion || 0) + 1;
+  }
   next();
 });
 
-// Compare entered password with hashed password
+// Compare entered password with bcrypt hash
 userSchema.methods.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
+};
+
+// Check whether user changed password after a JWT was issued
+userSchema.methods.changedPasswordAfter = function (jwtTimestamp) {
+  if (this.passwordChangedAt && jwtTimestamp) {
+    const changedTimestamp = parseInt(this.passwordChangedAt.getTime() / 1000, 10);
+    return jwtTimestamp < changedTimestamp;
+  }
+  return false;
 };
 
 module.exports = mongoose.model('User', userSchema);

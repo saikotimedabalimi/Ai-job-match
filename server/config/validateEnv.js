@@ -13,12 +13,16 @@ const validateEnv = () => {
     errors.push('PORT must be a valid number.');
   }
 
-  // 2. JWT Secret
+  // 2. JWT Access & Refresh Secrets
   const jwtSecret = process.env.JWT_SECRET;
   if (!jwtSecret) {
     errors.push('JWT_SECRET is missing. Secure authentication requires a cryptographic secret.');
   } else if (jwtSecret.length < 16) {
     warnings.push('JWT_SECRET is relatively short (< 16 characters). Recommend using a 32+ character random secret.');
+  }
+
+  if (!process.env.JWT_REFRESH_SECRET) {
+    warnings.push('JWT_REFRESH_SECRET is not set. Falling back to derived secret; configure a dedicated secret in production.');
   }
 
   // 3. MongoDB URI

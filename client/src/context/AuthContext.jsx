@@ -1,19 +1,29 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { authAPI, userAPI } from '../services/api';
+import {
+  authAPI,
+  userAPI,
+  storeTokens,
+  clearStoredTokens,
+  getStoredRefreshToken,
+} from '../services/api';
 import toast from 'react-hot-toast';
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [activeSessions, setActiveSessions] = useState(1);
   const [loading, setLoading] = useState(true);
 
-  // Check auth session on initial app load
+  // Check auth session on initial app load (auto-refreshes via apiRequest if access token expired)
   const checkAuth = useCallback(async () => {
     try {
       const data = await authAPI.getMe();
       if (data && data.success && data.user) {
         setUser(data.user);
+        if (typeof data.activeSessions === 'number') {
+          setActiveSessions(data.activeSessions);
+        }
       } else {
         setUser(null);
       }
@@ -26,6 +36,14 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     checkAuth();
+
+    const handleExpired = () => {
+      clearStoredTokens();
+      setUser(null);
+    };
+
+    window.addEventListener('jobmatch:auth-expired', handleExpired);
+    return () => window.removeEventListener('jobmatch:auth-expired', handleExpired);
   }, [checkAuth]);
 
   // User Login
@@ -33,9 +51,7 @@ export const AuthProvider = ({ children }) => {
     try {
       setLoading(true);
       const data = await authAPI.login({ email, password });
-      if (data.token) {
-        localStorage.setItem('jobmatch_token', data.token);
-      }
+      storeTokens(data.accessToken || data.token, data.refreshToken);
       setUser(data.user);
       toast.success(data.message || 'Login successful!');
       return data;
@@ -52,9 +68,7 @@ export const AuthProvider = ({ children }) => {
     try {
       setLoading(true);
       const data = await authAPI.register({ name, email, password });
-      if (data.token) {
-        localStorage.setItem('jobmatch_token', data.token);
-      }
+      storeTokens(data.accessToken || data.token, data.refreshToken);
       setUser(data.user);
       toast.success('Account registered successfully! Welcome to JobMatch AI.');
       return data;
@@ -66,17 +80,41 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // User Logout
+  // User Logout (revokes current refresh token)
   const logout = async () => {
     try {
-      await authAPI.logout();
+      await authAPI.logout(getStoredRefreshToken());
     } catch (e) {
-      // ignore
+      // ignore network errors on logout
     } finally {
-      localStorage.removeItem('jobmatch_token');
+      clearStoredTokens();
       setUser(null);
       toast.success('Logged out successfully.');
     }
+  };
+
+  // Logout across all devices (revokes all user refresh tokens in MongoDB)
+  const logoutAll = async () => {
+    try {
+      await authAPI.logoutAll();
+    } catch (e) {
+      // ignore errors
+    } finally {
+      clearStoredTokens();
+      setUser(null);
+      toast.success('Signed out from all devices.');
+    }
+  };
+
+  // Update password securely via bcrypt & rotate JWT tokens
+  const changePassword = async (currentPassword, newPassword) => {
+    const data = await authAPI.changePassword({ currentPassword, newPassword });
+    storeTokens(data.accessToken || data.token, data.refreshToken);
+    if (data.user) {
+      setUser(data.user);
+    }
+    toast.success(data.message || 'Password updated securely.');
+    return data;
   };
 
   // Update profile
@@ -101,12 +139,15 @@ export const AuthProvider = ({ children }) => {
     <AuthContext.Provider
       value={{
         user,
+        activeSessions,
         loading,
         isAuthenticated,
         isAdmin,
         login,
         register,
         logout,
+        logoutAll,
+        changePassword,
         updateUserProfile,
         checkAuth,
       }}
@@ -123,4 +164,3 @@ export const useAuth = () => {
   }
   return context;
 };
-

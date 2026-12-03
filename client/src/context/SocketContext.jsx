@@ -20,10 +20,15 @@ export const SocketProvider = ({ children }) => {
   const [unreadCount, setUnreadCount] = useState(1);
 
   useEffect(() => {
-    const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+    const rawUrl = import.meta.env.VITE_SOCKET_URL;
+    const SOCKET_URL =
+      rawUrl === '/'
+        ? window.location.origin
+        : rawUrl || (import.meta.env.PROD ? window.location.origin : 'http://localhost:5000');
+
     const newSocket = io(SOCKET_URL, {
       withCredentials: true,
-      transports: ['websocket', 'polling'],
+      transports: ['polling', 'websocket'],
     });
 
     setSocket(newSocket);

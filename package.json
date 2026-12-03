@@ -6,7 +6,12 @@
     "install:all": "cd server && npm install && cd ../client && npm install",
     "seed": "cd server && npm run seed",
     "server": "cd server && npm run dev",
-    "client": "cd client && npm run dev"
+    "client": "cd client && npm run dev",
+    "test": "cd server && npm test",
+    "docker:build": "docker compose build",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f"
   },
   "keywords": [
     "mern",

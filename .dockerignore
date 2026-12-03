@@ -1,0 +1,10 @@
+.git
+node_modules
+server/node_modules
+client/node_modules
+server/data
+server/uploads/*
+client/dist
+*.md
+*.html
+1.txt

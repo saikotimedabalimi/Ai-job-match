@@ -113,6 +113,10 @@ const connectDB = async () => {
   } catch (err) {
     console.warn(`[DB] Direct connection to ${maskMongoUri(uri)} failed: ${err.message}`);
 
+    if (process.env.ALLOW_IN_MEMORY_FALLBACK === 'false') {
+      throw new Error(`Database connection failed and fallback disabled: ${err.message}`);
+    }
+
     // If local MongoDB connection failed, attempt to boot native mongod process
     if (!isAtlas) {
       try {

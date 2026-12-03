@@ -6,6 +6,7 @@ const Job = require('../models/Job');
 const Application = require('../models/Application');
 const SavedJob = require('../models/SavedJob');
 const JobCollectionLog = require('../models/JobCollectionLog');
+const RefreshToken = require('../models/RefreshToken');
 
 const demoUsers = [
   {
@@ -690,6 +691,7 @@ const autoSeed = async () => {
     Application.deleteMany(),
     SavedJob.deleteMany(),
     JobCollectionLog.deleteMany(),
+    RefreshToken.deleteMany(),
   ]);
 
   console.log('[Seeder] Inserting demo users...');

@@ -5,6 +5,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const path = require('path');
+const mongoose = require('mongoose');
 const { Server } = require('socket.io');
 
 const { connectDB } = require('./config/db');
@@ -27,16 +28,60 @@ const adminRoutes = require('./routes/adminRoutes');
 const app = express();
 const server = http.createServer(app);
 
-const PORT = process.env.PORT || 5000;
-const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+// Trust first proxy hop (required on Render, Vercel, and Docker Nginx for rate limiting & HTTPS cookies)
+app.set('trust proxy', 1);
 
-// Setup Socket.IO with CORS
+const PORT = process.env.PORT || 5000;
+
+const parseAllowedOrigins = () => {
+  const defaults = [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'http://localhost',
+  ];
+  const envOrigins = [process.env.CLIENT_URL, process.env.CORS_ORIGINS]
+    .filter(Boolean)
+    .flatMap((val) => val.split(','))
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  return new Set([...defaults, ...envOrigins]);
+};
+
+const allowedOrigins = parseAllowedOrigins();
+
+const corsOriginCheck = (origin, callback) => {
+  // Allow non-browser clients (health checks, curl, mobile/server calls)
+  if (!origin) return callback(null, true);
+
+  const normalized = origin.replace(/\/+$/, '');
+  if (allowedOrigins.has(normalized)) {
+    return callback(null, true);
+  }
+
+  if (process.env.ALLOW_VERCEL_PREVIEWS === 'true' && /^https:\/\/[a-zA-Z0-9-]+\.vercel\.app$/.test(normalized)) {
+    return callback(null, true);
+  }
+
+  return callback(new Error(`CORS policy blocked origin: ${origin}`));
+};
+
+const corsOptions = {
+  origin: corsOriginCheck,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Refresh-Token'],
+};
+
+// Setup Socket.IO with synchronized CORS allowlist
 const io = new Server(server, {
   cors: {
-    origin: [CLIENT_URL, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+    origin: corsOriginCheck,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  }
+  },
 });
 
 // Attach io instance to express app for access in controllers
@@ -61,14 +106,11 @@ io.on('connection', (socket) => {
 
 // Security Middleware
 app.use(helmet({
-  crossOriginResourcePolicy: { policy: 'cross-origin' }
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
 }));
 
 // CORS Middleware
-app.use(cors({
-  origin: [CLIENT_URL, 'http://localhost:5173', 'http://127.0.0.1:5173'],
-  credentials: true,
-}));
+app.use(cors(corsOptions));
 
 // Request Parsers
 app.use(express.json({ limit: '10mb' }));
@@ -81,13 +123,27 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 // General API Rate Limiter
 app.use('/api', apiLimiter);
 
-// Health check endpoint
+// Health check endpoint (used by Render & Docker HEALTHCHECK)
 app.get('/api/health', (req, res) => {
+  const readyStateMap = {
+    0: 'disconnected',
+    1: 'connected',
+    2: 'connecting',
+    3: 'disconnecting',
+  };
+  const dbState = mongoose.connection.readyState;
+
   res.status(200).json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
     service: 'JobMatch AI Backend Engine',
-    version: '1.0.0'
+    version: '1.0.0',
+    environment: process.env.NODE_ENV || 'development',
+    uptimeSeconds: Math.round(process.uptime()),
+    database: {
+      readyState: dbState,
+      status: readyStateMap[dbState] || 'unknown',
+    },
   });
 });
 
@@ -104,7 +160,7 @@ app.use('/api/admin', adminRoutes);
 app.all('/api/*', (req, res) => {
   res.status(404).json({
     success: false,
-    message: `API endpoint ${req.originalUrl} not found.`
+    message: `API endpoint ${req.originalUrl} not found.`,
   });
 });
 
