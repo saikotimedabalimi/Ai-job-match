@@ -76,10 +76,11 @@ const connectDB = async () => {
   const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/jobmatch_ai';
   const isAtlas = uri.startsWith('mongodb+srv://') || uri.includes('.mongodb.net');
 
-  // Mongoose Connection Configuration tailored for MongoDB Atlas & high availability
+  // Mongoose Connection Configuration tailored for MongoDB Atlas & cloud container environments
   const mongooseOptions = {
-    serverSelectionTimeoutMS: 5000,
-    connectTimeoutMS: 10000,
+    serverSelectionTimeoutMS: 15000,
+    connectTimeoutMS: 15000,
+    family: 4, // Prefer IPv4 on cloud hosts (prevents IPv6 handshake stalls)
     maxPoolSize: 20,
     minPoolSize: 2,
     retryWrites: true,
@@ -125,6 +126,13 @@ const connectDB = async () => {
     return conn;
   } catch (err) {
     console.warn(`[DB] Direct connection to ${maskMongoUri(uri)} failed: ${err.message}`);
+    if (err.reason && err.reason.servers) {
+      for (const [host, desc] of err.reason.servers.entries()) {
+        if (desc && desc.error) {
+          console.warn(`[DB Shard Error] ${host}: ${desc.error.message}`);
+        }
+      }
+    }
 
     if (process.env.ALLOW_IN_MEMORY_FALLBACK === 'false') {
       throw new Error(`Database connection failed and fallback disabled: ${err.message}`);
