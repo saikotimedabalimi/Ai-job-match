@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const dns = require('dns');
 const { maskMongoUri } = require('./validateEnv');
 
 let mongodInstance = null;
@@ -89,7 +90,19 @@ const connectDB = async () => {
     const maskedUri = maskMongoUri(uri);
     console.log(`[DB] Attempting connection to ${isAtlas ? 'MongoDB Atlas Cloud' : 'MongoDB'}: ${maskedUri}`);
 
-    const conn = await mongoose.connect(uri, mongooseOptions);
+    let conn;
+    try {
+      conn = await mongoose.connect(uri, mongooseOptions);
+    } catch (primaryErr) {
+      // Windows/ISP DNS routers often block UDP SRV lookups required by mongodb+srv://
+      if (isAtlas && /querySrv|ENOTFOUND|ECONNREFUSED|ETIMEOUT/i.test(primaryErr.message)) {
+        console.warn(`[DB] SRV DNS lookup issue (${primaryErr.message}). Retrying via public DNS (8.8.8.8, 1.1.1.1)...`);
+        dns.setServers(['8.8.8.8', '1.1.1.1']);
+        conn = await mongoose.connect(uri, mongooseOptions);
+      } else {
+        throw primaryErr;
+      }
+    }
 
     console.log(`[DB] MongoDB Connected: ${conn.connection.host}`);
     console.log(`[DB] Active Database: ${conn.connection.name}`);
